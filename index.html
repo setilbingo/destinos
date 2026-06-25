@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bingo de Destinos Setil</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#4a4a4a;font-family:Arial,sans-serif}
+.wrap{min-height:100vh;padding:25px;display:flex;flex-direction:column;align-items:center}
+h1{color:#fff} h1 em{color:#e8c97a;font-style:normal}
+.nav{display:flex;gap:12px;align-items:center;margin:15px 0 20px}
+.nav button{width:34px;height:34px;border-radius:50%;background:#141414;color:#e8c97a;border:1px solid #c9a84c;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:700px}
+.cell{background:#141414;border:1px solid #333;border-radius:6px;min-height:95px;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.destino{color:#fff;font-size:13px;font-weight:bold}
+.marked{background:#1e1a0f;border-color:#c9a84c}
+.marked .destino{color:#e8c97a}
+.msg{display:none;margin-top:15px;padding:12px 20px;border:1px solid #c9a84c;background:#1e1a0f;color:#e8c97a;font-weight:bold}
+.btn{margin-top:10px;padding:8px 14px;background:#141414;color:#ddd;border:1px solid #444;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Bingo <em>de Destinos</em></h1>
+<div class="nav"><button id="prev">‹</button><div style="color:white">CARTÓN <strong id="num">1</strong> / 30</div><button id="next">›</button></div>
+<div id="grid" class="grid"></div>
+<div id="msg" class="msg">✈️ ¡CARTÓN COMPLETO! 🌎</div>
+<button class="btn" id="reset">REINICIAR CARTÓN</button>
+<button class="btn" id="resetall">BORRAR TODO</button>
+</div>
+<script>
+const destinos=['Abu Dhabi', 'Abu Simbel', 'Antártida', 'Atenas', 'Ámsterdam', 'Barcelona', 'Bariloche', 'Bayahibe', 'Bogotá', 'Buenos Aires', 'Cafayate', 'Campo de Piedra Pómez', 'Cancún', 'Canela', 'Capadocia', 'Capillas de Mármol', 'Cartagena', 'Casablanca', 'Cataratas del Iguazú', 'Cañón del Sumidero', 'Chicago', 'Ciudad de México', 'Colonia del Sacramento', 'Costa Amalfitana', 'Cusco', 'Delhi', 'Dubái', 'El Cairo', 'El Calafate', 'Esquel', 'Estambul', 'Fátima', 'Fez', 'Florencia', 'Gran Cañón', 'Gramado', 'Gyeongju', 'Humahuaca', 'Islas Malvinas', 'Katmandú', 'Kioto', 'Kuala Lumpur', 'La Valeta', 'Las Vegas', 'Lima', 'Lisboa', 'Los Ángeles', 'Lucerna', 'Luxor', 'Machu Picchu', 'Madrid', 'Marrakech', 'Medellín', 'Mendoza', 'Miami', 'Milán', 'Montevideo', 'Montreal', 'Nueva York', 'Oporto', 'Osaka', 'París', 'Playa del Carmen', 'Praia do Forte', 'Punta Arenas', 'Punta Cana', 'Punta del Este', 'Puerto Madryn', 'Puerto Montt', 'Puerto Varas', 'Purmamarca', 'Quebec', 'Rio de Janeiro', 'Riviera Maya', 'Roma', 'Salta', 'Salvador de Bahía', 'San Francisco', 'San Juan', 'San Martín de los Andes', 'San Rafael', 'Santorini', 'Seúl', 'Sevilla', 'Sicilia', 'Singapur', 'Talampaya', 'Termas del Arapey', 'Tokio', 'Toronto', 'Torres del Paine', 'Tromsø', 'Ushuaia', 'Valle de la Luna', 'Valle Sagrado', 'Vancouver', 'Venecia', 'Villa Pehuenia', 'Washington D.C.', 'Zúrich'];
+
+const TOTAL=30;
+
+function shuffle(arr,seed){
+ let a=[...arr],s=seed;
+ for(let i=a.length-1;i>0;i--){s=(s*1664525+1013904223)>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+
+const boards=[];
+for(let b=0;b<TOTAL;b++) {
+ const shuffled=shuffle(destinos,b*98731+12345);
+ boards.push(shuffled.slice(0,16));
+}
+
+let marks=JSON.parse(localStorage.getItem('setil_bingo_destinos')||'null');
+if(!marks) marks=Array.from({length:TOTAL},()=>Array(16).fill(false));
+let current=0;
+
+function save(){localStorage.setItem('setil_bingo_destinos',JSON.stringify(marks));}
+function completo(b){return marks[b].every(v=>v);}
+
+function render(){
+ document.getElementById('num').textContent=current+1;
+ const g=document.getElementById('grid');
+ g.innerHTML='';
+ boards[current].forEach((destino,i)=>{
+   const d=document.createElement('div');
+   d.className='cell'+(marks[current][i]?' marked':'');
+   d.innerHTML=`<div class="destino">${destino}</div>`;
+   d.onclick=()=>{marks[current][i]=!marks[current][i];save();render();};
+   g.appendChild(d);
+ });
+ document.getElementById('msg').style.display=completo(current)?'block':'none';
+}
+
+prev.onclick=()=>{current=(current+29)%30;render();};
+next.onclick=()=>{current=(current+1)%30;render();};
+reset.onclick=()=>{marks[current]=Array(16).fill(false);save();render();};
+resetall.onclick=()=>{marks=Array.from({length:30},()=>Array(16).fill(false));save();render();};
+render();
+</script>
+</body>
+</html>
